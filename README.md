@@ -16,6 +16,7 @@ pip install huidevkit
 ```
 默认安装如下功能可以使用
 - 时间工具类
+- 配置工具类
 - http客户端
 - 同步异步互转装饰器
 - 常用枚举
@@ -41,17 +42,17 @@ extras_require = {
     "db-redis": ["redis>=4.5.4"],
     "cache-proxy": ["redis>=4.5.4", "python-memcached==1.62", "cacheout==0.14.1"],
     "minio": ["minio==7.1.17"],
-    "excel-tools": ["pandas==2.2.2", "openpyxl==3.0.10"],
-    "test": ["pytest==7.3.1", "pytest-mock==3.14.0", "pytest-asyncio==0.23.8"],
+    "excel-tools": ["pandas==2.0.3", "openpyxl==3.0.10"],
+    "test": ["pytest==7.3.1"],
 }
 ```
 
 ### 简单使用
-> 所有功能都是从 py_tools 包中导入使用
-> 详细使用请查看项目的DEMO： https://github.com/HuiDBK/py-tools/tree/master/demo
+> 顶层 `py_tools` 包默认不聚合所有子模块，请从对应子模块导入
+> README 只保留经典常用示例，详细示例请查看 `docs/examples/` 和 `demo/`
 
 生成python web项目结构模板
-```python
+```bash
 py_tools make_project WebDemo
 ```
 
@@ -71,155 +72,81 @@ if __name__ == '__main__':
     main()
 ```
 
-异步http客户端
+统一读取配置
+```python
+from pydantic_settings import SettingsConfigDict
+
+from py_tools.utils import BaseConfigSettings, ConfigUtil
+
+
+class AppSettings(BaseConfigSettings):
+    app_name: str = "py-tools-demo"
+    app_port: int = 8000
+    debug: bool = False
+
+    model_config = SettingsConfigDict(env_prefix="", env_file=".env", extra="ignore")
+
+
+settings = ConfigUtil.load_settings(AppSettings)
+print(settings.app_name)
+print(settings.app_port)
+print(settings.debug)
+```
+
+多来源合并配置
+```python
+settings = ConfigUtil.load_merged_settings(
+    AppSettings,
+    yaml_file="config.yaml",
+    env_file=".env",
+    app_name="runtime-app",
+)
+print(settings.model_dump())
+```
+
+优先级
+- `显式传参(kwargs) > 环境变量 > .env > yaml > 默认值`
+
+查看配置说明 / 生成 `.env.example`
+```python
+print(ConfigUtil.describe_settings(AppSettings))
+print(ConfigUtil.generate_env_example(AppSettings))
+```
+
+HTTP 客户端
 ```python
 import asyncio
+
 from py_tools.connections.http import AsyncHttpClient
 
 
 async def main():
-    url = "https://juejin.cn/"
-    resp = await AsyncHttpClient().get(url).execute()
-    text_data = await AsyncHttpClient().get(url, params={"test": "hui"}).text()
-    json_data = await AsyncHttpClient().post(url, data={"test": "hui"}).json()
-    byte_data = await AsyncHttpClient().get(url).bytes()
-    
-    async with AsyncHttpClient() as client:
-        upload_file_ret = await client.upload_file(url, file="test.txt").json()
-    
-    async for chunk in AsyncHttpClient().get(url).stream(chunk_size=512):
-        # 流式调用
-        print(chunk)
-    
-    await AsyncHttpClient.close()
+    text_data = await AsyncHttpClient().get("https://httpbin.org/get", params={"from": "py-tools"}).text()
+    print(text_data)
 
 
 if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-mysql数据库操作demo
-```python
-import asyncio
-import uuid
-from typing import List
+更多示例
+- [ConfigUtil 详细示例](docs/examples/config_util.md)
+- [HTTP Client 详细示例](docs/examples/http_client.md)
+- [MySQL ORM 详细示例](docs/examples/mysql_orm.md)
+- [示例索引](docs/examples/README.md)
+- [代码示例目录](demo/)
 
-from connections.sqlalchemy_demo.manager import UserFileManager
-from connections.sqlalchemy_demo.table import UserFileTable
-from sqlalchemy import func
+## 开发与验证
 
-from py_tools.connections.db.mysql import BaseOrmTable, DBManager, SQLAlchemyManager
+安装测试依赖
+```bash
+pip install -e .[test]
+```
 
-db_client = SQLAlchemyManager(
-    host="127.0.0.1",
-    port=3306,
-    user="root",
-    password="123456",
-    db_name="hui-demo",
-)
-
-
-async def create_and_transaction_demo():
-    async with UserFileManager.transaction() as session:
-        await UserFileManager(session).bulk_add(table_objs=[{"filename": "aaa", "oss_key": uuid.uuid4().hex}])
-        user_file_obj = UserFileTable(filename="eee", oss_key=uuid.uuid4().hex)
-        file_id = await UserFileManager(session).add(table_obj=user_file_obj)
-        print("file_id", file_id)
-
-        ret: UserFileTable = await UserFileManager(session).query_by_id(2)
-        print("query_by_id", ret)
-
-        # a = 1 / 0
-
-        ret = await UserFileManager(session).query_one(
-            cols=[UserFileTable.filename, UserFileTable.oss_key], conds=[UserFileTable.filename == "ccc"],
-        )
-        print("ret", ret)
-
-
-async def query_demo():
-    ret = await UserFileManager().query_one(conds=[UserFileTable.filename == "ccc"])
-    print("ret", ret)
-
-    file_count = await UserFileManager().query_one(cols=[func.count()], flat=True)
-    print("str col one ret", file_count)
-
-    filename = await UserFileManager().query_one(cols=[UserFileTable.filename], conds=[UserFileTable.id == 2], flat=True)
-    print("filename", filename)
-
-    ret = await UserFileManager().query_all(cols=[UserFileTable.filename, UserFileTable.oss_key])
-    print("ret", ret)
-
-    ret = await UserFileManager().query_all(cols=["filename", "oss_key"])
-    print("str col ret", ret)
-
-    ret: List[UserFileTable] = await UserFileManager().query_all()
-    print("ret", ret)
-
-    ret = await UserFileManager().query_all(cols=[UserFileTable.id], flat=True)
-    print("ret", ret)
-
-
-async def list_page_demo():
-    """分页查询demo"""
-    total_count, data_list = await UserFileManager().list_page(
-        cols=["filename", "oss_key", "file_size"], curr_page=2, page_size=10
-    )
-    print("total_count", total_count, f"data_list[{len(data_list)}]", data_list)
-
-
-async def run_raw_sql_demo():
-    """运行原生sql demo"""
-    count_sql = "select count(*) as total_count from user_file"
-    count_ret = await UserFileManager().run_sql(count_sql, query_one=True)
-    print("count_ret", count_ret)
-
-    data_sql = "select * from user_file where id > :id_val and file_size >= :file_size_val"
-    params = {"id_val": 20, "file_size_val": 0}
-    data_ret = await UserFileManager().run_sql(data_sql, params=params)
-    print("dict data_ret", data_ret)
-
-    # 连表查询
-    data_sql = """
-    select
-        user.id as user_id,
-        username,
-        user_file.id as file_id,
-        filename,
-        oss_key
-    from 
-        user_file
-        join user on user.id = user_file.creator
-    where 
-        user_file.creator = :user_id
-    """
-    data_ret = await UserFileManager().run_sql(data_sql, params={"user_id": 1})
-    print("join sql data_ret", data_ret)
-
-
-async def curd_demo():
-    await create_and_transaction_demo()
-    await query_demo()
-    await list_page_demo()
-    await run_raw_sql_demo()
-
-
-async def create_tables():
-    # 根据映射创建库表
-    async with DBManager.connection() as conn:
-        await conn.run_sync(BaseOrmTable.metadata.create_all)
-
-
-async def main():
-    db_client.init_mysql_engine()
-    DBManager.init_db_client(db_client)
-    await create_tables()
-    await curd_demo()
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
-
+执行检查
+```bash
+python -m pytest -q
+ruff check .
 ```
 
 ## Todo List
@@ -229,8 +156,8 @@ if __name__ == "__main__":
 2. [x] MySQL 客户端 - SQLAlchemy-ORM 封装
 3. [x] Redis 客户端
 4. [x] Minio 客户端 
-5. 消息队列客户端，rabbitmq、kafka 
-6. websocket 客户端
+5. 消息队列客户端，rabbitmq、kafka（规划中，当前未作为稳定公共 API 开放）
+6. websocket 客户端（规划中，当前未提供实现）
 
 ### 工具类
 - [x] 同异步函数转化工具类
@@ -246,7 +173,7 @@ if __name__ == "__main__":
   - [x] JWT 工具类
 - [x] 图片操作工具类
 - 邮件服务工具类
-- 配置解析工具类
+- [x] 配置解析工具类
 - 编码工具类，统一 base64、md5等编码入口
 - 加密工具类
 

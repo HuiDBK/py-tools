@@ -28,6 +28,8 @@ class PKGManager:
         requires = [
             "loguru>=0.7.0,<0.8",
             "pydantic>=2.1.1,<3",
+            "pydantic-settings>=2.1.0,<3",
+            "PyYAML>=6,<7",
             "asgiref==3.8.1",
             "nest_asyncio==1.6.0",
             "tqdm==4.66.4",
@@ -55,7 +57,7 @@ class PKGManager:
         }
 
         extras_require["all"] = list(set(reduce(operator.add, [cls.get_install_requires(), *extras_require.values()])))
-        extras_require["test"] = ["pytest==7.3.1", "pytest-mock==3.14.0", "pytest-asyncio==0.23.8"]
+        extras_require["test"] = ["pytest==7.3.1"]
 
         return extras_require
 
@@ -66,7 +68,7 @@ def main():
         author=PKGManager.author,
         author_email=PKGManager.author_email,
         version=PKGManager.version,
-        packages=find_packages(),
+        packages=find_packages(exclude=("tests", "tests.*", "demo", "demo.*")),
         url="https://github.com/HuiDBK/py-tools",
         license="Apache",
         description="Practical Python development tools",

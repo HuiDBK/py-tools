@@ -15,7 +15,6 @@ __all__ = [
     "WeComChatbot",
     "BaseChatBot",
     "FeiShuAppServer",
-    "FeiShuTaskChatBot",
     "ChatBotFactory",
     "ChatBotType",
 ]

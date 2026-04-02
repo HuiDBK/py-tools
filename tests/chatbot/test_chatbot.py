@@ -37,8 +37,9 @@ class TestChatBot:
             assert bot._get_sign(timestamp, secret) == bot._get_sign(timestamp, secret)
 
     @pytest.fixture
-    def mock_request_post(self, mocker):
-        return mocker.patch("requests.post")
+    def mock_request_post(self):
+        with patch("requests.post") as mock_post:
+            yield mock_post
 
     def get_bot_mock_post_data(self, mock_request_post, bot):
         code_key = ""
@@ -90,12 +91,12 @@ class TestFeiShuAppServer:
         return FeiShuAppServer(app_id="test_app_id", app_secret="test_app_secret")
 
     @pytest.fixture
-    def mock_tenant_access_token(self, mocker):
-        mock_post = mocker.patch("requests.post")
-        mock_response = MagicMock()
-        mock_response.json.return_value = {"code": 0, "tenant_access_token": "mock_token", "expire": 3600}
-        mock_post.return_value = mock_response
-        return mock_post
+    def mock_tenant_access_token(self):
+        with patch("requests.post") as mock_post:
+            mock_response = MagicMock()
+            mock_response.json.return_value = {"code": 0, "tenant_access_token": "mock_token", "expire": 3600}
+            mock_post.return_value = mock_response
+            yield mock_post
 
     @patch("requests.post")
     def test_get_tenant_access_token(self, mock_post, app_server):
