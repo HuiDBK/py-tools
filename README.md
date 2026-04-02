@@ -133,6 +133,7 @@ if __name__ == "__main__":
 - [ConfigUtil 详细示例](docs/examples/config_util.md)
 - [HTTP Client 详细示例](docs/examples/http_client.md)
 - [MySQL ORM 详细示例](docs/examples/mysql_orm.md)
+- [WebSocket 详细示例](docs/examples/websocket.md)
 - [示例索引](docs/examples/README.md)
 - [代码示例目录](demo/)
 
@@ -157,7 +158,7 @@ ruff check .
 3. [x] Redis 客户端
 4. [x] Minio 客户端 
 5. 消息队列客户端，rabbitmq、kafka（规划中，当前未作为稳定公共 API 开放）
-6. websocket 客户端（规划中，当前未提供实现）
+6. [x] websocket 异步客户端与房间广播管理
 
 ### 工具类
 - [x] 同异步函数转化工具类

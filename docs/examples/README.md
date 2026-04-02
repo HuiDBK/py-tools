@@ -5,5 +5,6 @@
 - [ConfigUtil](./config_util.md)
 - [HTTP Client](./http_client.md)
 - [MySQL ORM](./mysql_orm.md)
+- [WebSocket](./websocket.md)
 
 代码版示例可直接查看仓库中的 `demo/` 目录。
