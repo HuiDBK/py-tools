@@ -113,6 +113,16 @@ print(ConfigUtil.describe_settings(AppSettings))
 print(ConfigUtil.generate_env_example(AppSettings))
 ```
 
+编码与摘要工具
+```python
+from py_tools.utils import EncodeUtil
+
+
+print(EncodeUtil.base64_encode("py-tools"))
+print(EncodeUtil.sha256("py-tools"))
+print(EncodeUtil.hmac_sha256("secret", "payload"))
+```
+
 HTTP 客户端
 ```python
 import asyncio
@@ -131,6 +141,7 @@ if __name__ == "__main__":
 
 更多示例
 - [ConfigUtil 详细示例](docs/examples/config_util.md)
+- [EncodeUtil 详细示例](docs/examples/encode_util.md)
 - [HTTP Client 详细示例](docs/examples/http_client.md)
 - [MySQL ORM 详细示例](docs/examples/mysql_orm.md)
 - [WebSocket 详细示例](docs/examples/websocket.md)

@@ -12,6 +12,7 @@ from py_tools.utils.re_util import RegexUtil
 from py_tools.utils.jwt_util import JWTUtil
 from py_tools.utils.serializer_util import SerializerUtil
 from py_tools.utils.config_util import ConfigUtil, BaseConfigSettings
+from py_tools.utils.encode_util import EncodeUtil
 
 __all__ = [
     "ExcelUtil",
@@ -25,4 +26,5 @@ __all__ = [
     "ImageUtil",
     "ConfigUtil",
     "BaseConfigSettings",
+    "EncodeUtil",
 ]
