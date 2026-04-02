@@ -11,7 +11,7 @@ from setuptools import find_packages, setup
 
 class PKGManager:
     name = "huidevkit"
-    version = "0.6.2"
+    version = "0.6.3"
     author = "hui"
     author_email = "huidbk@163.com"
 
