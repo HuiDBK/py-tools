@@ -9,6 +9,7 @@ import logging
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Any, AsyncIterator, List, Type, TypeVar, Union
+from urllib.parse import quote
 
 from loguru import logger
 from sqlalchemy import Result, column, delete, func, select, text, update
@@ -21,7 +22,6 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from py_tools.connections.db.mysql import BaseOrmTable
-from py_tools.meta_cls import SingletonMetaCls
 
 T_BaseOrmTable = TypeVar("T_BaseOrmTable", bound=BaseOrmTable)
 T_Hints = TypeVar("T_Hints")  # 用于修复被装饰的函数参数提示，让IDE有类型提示
@@ -53,7 +53,9 @@ def with_session(method) -> T_Hints:
     return wrapper
 
 
-class SQLAlchemyManager(metaclass=SingletonMetaCls):
+class SQLAlchemyManager:
+    """管理独立的异步数据库引擎和会话工厂。"""
+
     DB_URL_TEMPLATE = "{protocol}://{user}:{password}@{host}:{port}/{db}"
 
     def __init__(
@@ -85,9 +87,25 @@ class SQLAlchemyManager(metaclass=SingletonMetaCls):
 
     def get_db_url(self, protocol: str = "mysql+aiomysql"):
         db_url = self.DB_URL_TEMPLATE.format(
-            protocol=protocol, user=self.user, password=self.password, host=self.host, port=self.port, db=self.db_name
+            protocol=protocol,
+            user=quote(self.user, safe=""),
+            password=quote(self.password, safe=""),
+            host=self.host,
+            port=self.port,
+            db=self.db_name,
         )
         return db_url
+
+    def get_safe_db_url(self, protocol: str = "mysql+aiomysql") -> str:
+        """返回脱敏后的数据库连接串，避免日志泄露密码。"""
+        return self.DB_URL_TEMPLATE.format(
+            protocol=protocol,
+            user=quote(self.user, safe=""),
+            password="***" if self.password else "",
+            host=self.host,
+            port=self.port,
+            db=self.db_name,
+        )
 
     def init_db_engine(self, protocol: str, echo: bool = False, **kwargs) -> AsyncEngine:
         """
@@ -100,7 +118,7 @@ class SQLAlchemyManager(metaclass=SingletonMetaCls):
             self.db_engine
         """
         db_url = self.get_db_url(protocol=protocol)
-        self.log.debug(f"init_db_engine => {db_url}")
+        self.log.debug(f"init_db_engine => {self.get_safe_db_url(protocol=protocol)}")
         self.db_engine = create_async_engine(
             url=db_url,
             pool_size=self.pool_size,
@@ -127,7 +145,9 @@ class SQLAlchemyManager(metaclass=SingletonMetaCls):
         return self.init_db_engine(protocol=protocol, echo=echo, **kwargs)
 
 
-class DBManager(metaclass=SingletonMetaCls):
+class DBManager:
+    """管理表操作；实例会话相互独立，数据库客户端由类共享。"""
+
     DB_CLIENT: SQLAlchemyManager = None
     orm_table: Type[BaseOrmTable] = None
 
