@@ -10,15 +10,14 @@ from py_tools.constants import DEMO_DATA
 from py_tools.utils import ImageUtil
 
 DATA_IMAGE_DIR = DEMO_DATA.joinpath("images")
-DATA_TEMP_DIR = DEMO_DATA.joinpath("tmp")
 
 
 class TestImageUtil:
     def setup(self):
         self.sample_image = DATA_IMAGE_DIR / "sample.jpeg"
 
-    def test_resize_image(self):
-        tmp_out_image = DATA_TEMP_DIR / "test_tmp.jpg"
+    def test_resize_image(self, tmp_path):
+        tmp_out_image = tmp_path / "test_tmp.jpg"
         new_size = (200, 200)
         result = ImageUtil.resize_image(self.sample_image, tmp_out_image, size=new_size)
 
