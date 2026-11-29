@@ -8,7 +8,7 @@ import base64
 import hashlib
 import hmac
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Union
 
 
 class EncodeUtil:
@@ -21,7 +21,7 @@ class EncodeUtil:
     DEFAULT_ENCODING = "utf-8"
 
     @classmethod
-    def _to_bytes(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> bytes:
+    def _to_bytes(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> bytes:
         """将文本或字节统一转换为字节数据。
 
         Args:
@@ -41,7 +41,7 @@ class EncodeUtil:
         raise TypeError("data must be str or bytes")
 
     @classmethod
-    def base64_encode(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def base64_encode(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """对文本或字节数据进行 Base64 编码。
 
         Args:
@@ -54,7 +54,7 @@ class EncodeUtil:
         return base64.b64encode(cls._to_bytes(data, encoding=encoding)).decode(cls.DEFAULT_ENCODING)
 
     @classmethod
-    def base64_decode_bytes(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> bytes:
+    def base64_decode_bytes(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> bytes:
         """将 Base64 数据解码为字节。
 
         Args:
@@ -67,7 +67,7 @@ class EncodeUtil:
         return base64.b64decode(cls._to_bytes(data, encoding=encoding))
 
     @classmethod
-    def base64_decode(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def base64_decode(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """将 Base64 数据解码为字符串。
 
         Args:
@@ -80,7 +80,7 @@ class EncodeUtil:
         return cls.base64_decode_bytes(data, encoding=encoding).decode(encoding)
 
     @classmethod
-    def urlsafe_base64_encode(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def urlsafe_base64_encode(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """对文本或字节数据进行 URL 安全的 Base64 编码。
 
         Args:
@@ -93,7 +93,7 @@ class EncodeUtil:
         return base64.urlsafe_b64encode(cls._to_bytes(data, encoding=encoding)).decode(cls.DEFAULT_ENCODING)
 
     @classmethod
-    def urlsafe_base64_decode_bytes(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> bytes:
+    def urlsafe_base64_decode_bytes(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> bytes:
         """将 URL 安全的 Base64 数据解码为字节。
 
         Args:
@@ -106,7 +106,7 @@ class EncodeUtil:
         return base64.urlsafe_b64decode(cls._to_bytes(data, encoding=encoding))
 
     @classmethod
-    def urlsafe_base64_decode(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def urlsafe_base64_decode(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """将 URL 安全的 Base64 数据解码为字符串。
 
         Args:
@@ -119,7 +119,7 @@ class EncodeUtil:
         return cls.urlsafe_base64_decode_bytes(data, encoding=encoding).decode(encoding)
 
     @classmethod
-    def hex_encode(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def hex_encode(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """将文本或字节数据编码为十六进制字符串。
 
         Args:
@@ -132,7 +132,7 @@ class EncodeUtil:
         return cls._to_bytes(data, encoding=encoding).hex()
 
     @classmethod
-    def hex_decode_bytes(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> bytes:
+    def hex_decode_bytes(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> bytes:
         """将十六进制数据解码为字节。
 
         Args:
@@ -146,7 +146,7 @@ class EncodeUtil:
         return bytes.fromhex(hex_str)
 
     @classmethod
-    def hex_decode(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def hex_decode(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """将十六进制数据解码为字符串。
 
         Args:
@@ -159,7 +159,7 @@ class EncodeUtil:
         return cls.hex_decode_bytes(data, encoding=encoding).decode(encoding)
 
     @classmethod
-    def md5(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def md5(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """计算 MD5 摘要。
 
         Args:
@@ -172,25 +172,25 @@ class EncodeUtil:
         return hashlib.md5(cls._to_bytes(data, encoding=encoding)).hexdigest()
 
     @classmethod
-    def sha1(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def sha1(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """计算 SHA1 摘要。"""
         return hashlib.sha1(cls._to_bytes(data, encoding=encoding)).hexdigest()
 
     @classmethod
-    def sha256(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def sha256(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """计算 SHA256 摘要。"""
         return hashlib.sha256(cls._to_bytes(data, encoding=encoding)).hexdigest()
 
     @classmethod
-    def sha512(cls, data: str | bytes, encoding: str = DEFAULT_ENCODING) -> str:
+    def sha512(cls, data: Union[str, bytes], encoding: str = DEFAULT_ENCODING) -> str:
         """计算 SHA512 摘要。"""
         return hashlib.sha512(cls._to_bytes(data, encoding=encoding)).hexdigest()
 
     @classmethod
     def hmac_sha256(
         cls,
-        secret: str | bytes,
-        data: str | bytes,
+        secret: Union[str, bytes],
+        data: Union[str, bytes],
         encoding: str = DEFAULT_ENCODING,
         return_base64: bool = False,
     ) -> str:
@@ -215,17 +215,17 @@ class EncodeUtil:
         return digest.hex()
 
     @classmethod
-    def file_md5(cls, file_path: str | Path, chunk_size: int = 8192) -> str:
+    def file_md5(cls, file_path: Union[str, Path], chunk_size: int = 8192) -> str:
         """计算文件的 MD5 摘要。"""
         return cls._file_digest(file_path, hashlib.md5, chunk_size=chunk_size)
 
     @classmethod
-    def file_sha256(cls, file_path: str | Path, chunk_size: int = 8192) -> str:
+    def file_sha256(cls, file_path: Union[str, Path], chunk_size: int = 8192) -> str:
         """计算文件的 SHA256 摘要。"""
         return cls._file_digest(file_path, hashlib.sha256, chunk_size=chunk_size)
 
     @staticmethod
-    def _file_digest(file_path: str | Path, digest_factory: Callable, chunk_size: int = 8192) -> str:
+    def _file_digest(file_path: Union[str, Path], digest_factory: Callable, chunk_size: int = 8192) -> str:
         """按块读取文件并计算摘要。
 
         Args:

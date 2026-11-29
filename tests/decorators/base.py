@@ -17,7 +17,7 @@ class TestBaseDecorator:
     @retry(max_count=3, interval=3)
     def user_place_order_fail(self):
         """用户下单失败重试模拟"""
-        a = 1 / 0
+        _ = 1 / 0
         return {"code": 0, "msg": "ok"}
 
     def test_retry(self):

@@ -22,7 +22,7 @@ def user_place_order_success_demo():
 @retry(max_count=3, interval=3)
 def user_place_order_fail_demo():
     """用户下单失败模拟"""
-    a = 1 / 0  # 使用除零异常模拟业务错误
+    _ = 1 / 0  # 使用除零异常模拟业务错误
     logger.debug("user place order success")
     return {"code": 0, "msg": "ok"}
 
@@ -44,7 +44,7 @@ async def async_user_place_order_demo():
 
 @retry(max_count=2)
 async def async_user_place_order_fail_demo():
-    a = 1 / 0
+    _ = 1 / 0
     logger.debug("user place order success")
     return {"code": 0, "msg": "ok"}
 
@@ -95,5 +95,5 @@ async def main():
     await async_demo()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     asyncio.run(main())

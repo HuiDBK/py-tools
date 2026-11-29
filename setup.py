@@ -53,7 +53,7 @@ class PKGManager:
             "db-redis": ["redis>=4.5.4"],
             "cache-proxy": ["redis>=4.5.4", "python-memcached==1.62", "cacheout==0.14.1"],
             "minio": ["minio==7.1.17"],
-            "excel-tools": ["pandas==2.0.3", "openpyxl==3.0.10"],
+            "excel-tools": ["pandas==2.2.3", "openpyxl==3.1.5"],
         }
 
         extras_require["all"] = list(set(reduce(operator.add, [cls.get_install_requires(), *extras_require.values()])))

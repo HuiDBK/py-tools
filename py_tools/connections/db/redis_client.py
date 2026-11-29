@@ -10,7 +10,9 @@ from redis import Redis
 from redis import asyncio as aioredis
 
 from py_tools import constants
-from py_tools.decorators.cache import AsyncRedisCacheProxy, CacheMeta, RedisCacheProxy, cache_json
+from py_tools.decorators.cache import AsyncRedisCacheProxy
+from py_tools.decorators.cache import CacheMeta as CacheMeta
+from py_tools.decorators.cache import RedisCacheProxy, cache_json
 
 
 class BaseRedisManager:
@@ -28,7 +30,7 @@ class BaseRedisManager:
         db: int = 0,
         password: Optional[str] = None,
         max_connections: Optional[int] = None,
-        **kwargs
+        **kwargs,
     ):
         """
         初始化 Redis 客户端。

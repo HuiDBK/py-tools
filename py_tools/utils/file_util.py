@@ -175,7 +175,7 @@ class FileUtil:
 
 class ImageUtil(FileUtil):
     @staticmethod
-    def _load_image(input_source: str | bytes | Path) -> Image:
+    def _load_image(input_source: Union[str, bytes, Path]) -> Image:
         """
         从各种输入源加载图像。
 
@@ -194,8 +194,8 @@ class ImageUtil(FileUtil):
 
     @staticmethod
     def resize_image(
-        input_source: str | bytes | Path, output_path: str | Path = None, size: tuple = (100, 100)
-    ) -> bytes | None:
+        input_source: Union[str, bytes, Path], output_path: Union[str, Path] = None, size: tuple = (100, 100)
+    ) -> Union[bytes, None]:
         """
         将图像调整为指定大小。
 
@@ -218,8 +218,8 @@ class ImageUtil(FileUtil):
 
     @staticmethod
     def crop_image(
-        input_source: str | bytes | Path, output_path: str | Path = None, crop_box: tuple = (0, 0, 100, 100)
-    ) -> bytes | None:
+        input_source: Union[str, bytes, Path], output_path: Union[str, Path] = None, crop_box: tuple = (0, 0, 100, 100)
+    ) -> Union[bytes, None]:
         """
         按照指定的区域裁剪图像。
 
@@ -242,8 +242,8 @@ class ImageUtil(FileUtil):
 
     @staticmethod
     def enhance_image(
-        input_source: str | bytes | Path, output_path: str | Path = None, factor: float = 1.0
-    ) -> bytes | None:
+        input_source: Union[str, bytes, Path], output_path: Union[str, Path] = None, factor: float = 1.0
+    ) -> Union[bytes, None]:
         """
         通过调整锐度增强图像。
 
@@ -267,8 +267,10 @@ class ImageUtil(FileUtil):
 
     @staticmethod
     def apply_filter(
-        input_source: str | bytes | Path, output_path: str | Path = None, filter_type: ImageFilter = ImageFilter.BLUR
-    ) -> bytes | None:
+        input_source: Union[str, bytes, Path],
+        output_path: Union[str, Path] = None,
+        filter_type: ImageFilter = ImageFilter.BLUR,
+    ) -> Union[bytes, None]:
         """
         为图像应用滤镜。
 
@@ -290,7 +292,9 @@ class ImageUtil(FileUtil):
                 return img_byte_arr.getvalue()
 
     @staticmethod
-    def convert_to_grayscale(input_source: str | bytes | Path, output_path: str | Path = None) -> bytes | None:
+    def convert_to_grayscale(
+        input_source: Union[str, bytes, Path], output_path: Union[str, Path] = None
+    ) -> Union[bytes, None]:
         """
         将图像转换为灰度。
 
@@ -311,7 +315,7 @@ class ImageUtil(FileUtil):
                 return img_byte_arr.getvalue()
 
     @staticmethod
-    def get_image_resolution(input_source: str | bytes | Path) -> tuple:
+    def get_image_resolution(input_source: Union[str, bytes, Path]) -> tuple:
         """
         获取图像的分辨率。
 
@@ -326,8 +330,8 @@ class ImageUtil(FileUtil):
 
     @staticmethod
     def convert_image_format(
-        input_source: str | bytes | Path, output_format: str, output_path: str | Path = None
-    ) -> bytes | None:
+        input_source: Union[str, bytes, Path], output_format: str, output_path: Union[str, Path] = None
+    ) -> Union[bytes, None]:
         """
         转换图像格式。
 
