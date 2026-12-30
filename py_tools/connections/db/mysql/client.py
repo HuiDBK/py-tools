@@ -12,7 +12,7 @@ from typing import Any, AsyncIterator, List, Type, TypeVar, Union
 from urllib.parse import quote
 
 from loguru import logger
-from sqlalchemy import Result, column, delete, func, select, text, update
+from sqlalchemy import Result, column, delete, func, inspect, select, text, update
 from sqlalchemy.ext.asyncio import (
     AsyncConnection,
     AsyncEngine,
@@ -319,7 +319,7 @@ class DBManager:
     @with_session
     async def add(
         self, table_obj: [T_BaseOrmTable, dict], *, orm_table: Type[BaseOrmTable] = None, session: AsyncSession = None
-    ) -> int:
+    ) -> Any:
         """
         插入一条数据
         Args:
@@ -327,8 +327,8 @@ class DBManager:
             orm_table: orm表映射类
             session: 数据库会话对象，如果为 None，则通过装饰器在方法内部开启新的事务
 
-        Returns: 新增的id
-            table_obj.id
+        Returns:
+            新增记录的主键。单列主键返回该列的值，复合主键按映射顺序返回元组。
         """
         session = session or self.session
         orm_table = orm_table or self.orm_table
@@ -336,8 +336,9 @@ class DBManager:
             table_obj = orm_table(**table_obj)
 
         session.add(table_obj)
-        await session.flush(objects=[table_obj])  # 刷新对象状态，获取新增的id
-        return table_obj.id
+        await session.flush(objects=[table_obj])
+        primary_key = inspect(table_obj).identity
+        return primary_key[0] if len(primary_key) == 1 else primary_key
 
     @with_session
     async def query_by_id(

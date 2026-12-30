@@ -7,9 +7,12 @@ import pytest
 pytest.importorskip("sqlalchemy")
 pytest.importorskip("aiomysql")
 
+from sqlalchemy import create_engine  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
+from sqlalchemy.orm import Mapped, Session, mapped_column  # noqa: E402
 
-from py_tools.connections.db.mysql import DBManager, SQLAlchemyManager  # noqa: E402
+from py_tools.connections.db.mysql import BaseOrmTable, DBManager, SQLAlchemyManager  # noqa: E402
 from py_tools.connections.db.mysql.client import with_session  # noqa: E402
 
 
@@ -60,3 +63,40 @@ def test_managers_keep_instances_and_sessions_separate():
         assert await TestManager().selected_session() == "transaction"
 
     asyncio.run(run())
+
+
+def test_add_returns_mapped_primary_key_after_flush():
+    class DefaultKey(BaseOrmTable):
+        __tablename__ = "default_key"
+
+    class CustomKey(BaseOrmTable):
+        __tablename__ = "custom_key"
+
+        id: Mapped[int] = mapped_column(default=99)
+        record_id: Mapped[int] = mapped_column("record_pk", primary_key=True)
+
+    class CompositeKey(BaseOrmTable):
+        __tablename__ = "composite_key"
+
+        id = None
+        region: Mapped[str] = mapped_column(primary_key=True)
+        sequence: Mapped[int] = mapped_column(primary_key=True)
+
+    engine = create_engine("sqlite://")
+    try:
+        BaseOrmTable.metadata.create_all(engine, tables=[DefaultKey.__table__, CustomKey.__table__, CompositeKey.__table__])
+        with Session(engine) as sqlite_session:
+            # 使用 SQLite 的真实 flush，避免测试依赖 MySQL 服务或异步 SQLite 驱动。
+            session = Mock(spec=AsyncSession)
+            session.add.side_effect = sqlite_session.add
+            session.flush.side_effect = sqlite_session.flush
+            manager = DBManager(session=session)
+
+            async def run():
+                assert await manager.add(DefaultKey()) == 1
+                assert await manager.add({}, orm_table=CustomKey) == 1
+                assert await manager.add(CompositeKey(region="east", sequence=7)) == ("east", 7)
+
+            asyncio.run(run())
+    finally:
+        engine.dispose()
